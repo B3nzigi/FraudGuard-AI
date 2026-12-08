@@ -11,7 +11,8 @@ import bcrypt
 # passlib 1.7.4 looks for bcrypt.__about__, which bcrypt 4.x removed
 if not hasattr(bcrypt, "__about__"):
     bcrypt.__about__ = type("about", (), {"__version__": bcrypt.__version__})
-from .schemas import RegisterRequest
+from .schemas import RegisterRequest, TransferAssessmentRequest
+from .transfer_risk import TransferFacts, assess_transfer
 from pydantic import BaseModel
 from typing import List
 from .config import settings
@@ -271,6 +272,14 @@ async def checkout(transaction: CheckoutRequest):
         "fraud_score": fraud_score,
         "action": "allow" if not is_flagged else "review"
     }
+
+@app.post("/api/v1/transfers/assess")
+def assess_incoming_transfer(
+    payload: TransferAssessmentRequest,
+    current_user: dict = Depends(get_current_user),
+):
+    """Assess money received. The caller supplies the facts and nothing is stored."""
+    return assess_transfer(TransferFacts(**payload.model_dump()))
 
 @app.get("/api/v1/transactions")
 def get_transactions(

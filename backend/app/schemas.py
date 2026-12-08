@@ -22,3 +22,15 @@ class RegisterRequest(BaseModel):
     last_name: str = Field(..., min_length=1, max_length=100)
     email: EmailStr
     password: str = Field(..., min_length=6, description="Password must be at least 6 characters")
+
+class TransferAssessmentRequest(BaseModel):
+    amount: float = Field(..., gt=0)
+    typical_monthly_inflow: float = Field(0, ge=0)
+    sender_previous_transfers: int = Field(0, ge=0)
+    sender_is_registered_organisation: bool = False
+    purpose_documented: bool = False
+    sender_flagged: bool = False
+    new_senders_24h: int = Field(0, ge=0)
+    share_forwarded_24h: float = Field(0, ge=0, le=1)
+    new_recipients_24h: int = Field(0, ge=0)
+    reversal_requested: bool = False
